@@ -1,5 +1,6 @@
 package src
 
+import "base:intrinsics"
 import c "core:c"
 import jpeg "core:image/jpeg"
 import rl "vendor:raylib"
@@ -37,12 +38,23 @@ BOARD_CREAM :: rl.Color{246, 247, 241, 255}
 BOARD_GOLD :: rl.Color{213, 186, 144, 255}
 BOARD_NAVY :: rl.Color{33, 35, 56, 255}
 
+// core:image changed Image.pixels from bytes.Buffer (with .buf) to [dynamic]u8;
+// handle both so the project builds on Odin dev-2026-10 and newer releases.
+@(private = "file")
+pixelsRawData :: proc(pixels: $T) -> rawptr {
+	when intrinsics.type_has_field(T, "buf") {
+		return raw_data(pixels.buf)
+	} else {
+		return raw_data(pixels)
+	}
+}
+
 @(require_results)
 loadJPG :: proc(path: []u8) -> (texture: rl.Texture2D, err: jpeg.Error) {
 	tmpImg := jpeg.load_from_bytes(path) or_return
 	texture = rl.LoadTextureFromImage(
 		rl.Image {
-			data = raw_data(tmpImg.pixels.buf),
+			data = pixelsRawData(tmpImg.pixels),
 			width = c.int(tmpImg.width),
 			height = c.int(tmpImg.height),
 			mipmaps = 1,
