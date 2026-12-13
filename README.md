@@ -11,6 +11,22 @@ swap cards between slots, and manage up to ten simultaneous board instances.
 
 ---
 
+## Screenshots
+
+| Board selection | 3-card board (drawing card + multi-board strip) |
+|---|---|
+| ![Board selection](docs/screenshots/01-selecao-tabuleiro.png) | ![3-card board](docs/screenshots/02-tabuleiro-3-cartas.png) |
+
+| Dual-deck board (*Perguntas e Palavras*) | Card zoom |
+|---|---|
+| ![Dual-deck board](docs/screenshots/03-perguntas-palavras.png) | ![Card zoom](docs/screenshots/04-zoom-carta.png) |
+
+## Try it without building (Windows)
+
+Download `tabuleiro-de-cartas-demo.exe` from the **Releases** page on the right — it is a
+single self-contained executable with all assets embedded (no Odin installation or extra
+DLLs/files required).
+
 ## What it does
 
 - **Single-window state machine** with full keyboard and mouse parity and event-driven

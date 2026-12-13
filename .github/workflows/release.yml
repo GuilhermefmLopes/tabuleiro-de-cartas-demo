@@ -1,0 +1,49 @@
+name: Build & Release Windows Demo
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (.exe)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Odin
+        uses: laytan/setup-odin@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          release: latest
+
+      - name: Enable MSVC Developer Command Prompt
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Print Odin version
+        run: odin version
+
+      - name: Build single-file Windows executable
+        run: odin build src -vet -o:speed -subsystem:windows -define:RAYLIB_SHARED=false -out:tabuleiro-de-cartas-demo.exe
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabuleiro-de-cartas-demo-windows-amd64
+          path: tabuleiro-de-cartas-demo.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: tabuleiro-de-cartas-demo.exe
+          generate_release_notes: true
